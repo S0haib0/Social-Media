@@ -7,6 +7,6 @@ export const globalErrorHandler = (
   next: any,
 ) => {
   return res
-    .status(err.status)
+    .status(err.status || 500)
     .json({ message: err.message, stack: err.stack, cause: err.cause });
 };

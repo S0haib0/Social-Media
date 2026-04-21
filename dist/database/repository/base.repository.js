@@ -7,8 +7,9 @@ class DatabaseRepostitory {
         this.model = model;
         this.model = model;
     }
-    create(data) {
-        return this.model.create(data);
+    async create(data) {
+        console.log(data);
+        return await this.model.create(data);
     }
     findOne(filter, select, populate) {
         let docs = this.model.findOne(filter);
@@ -19,6 +20,13 @@ class DatabaseRepostitory {
             docs = docs.populate(populate);
         }
         return docs;
+    }
+    findOneAndUpdate(filter, update, options, select, populate) {
+        let query = this.model.findByIdAndUpdate(filter, update, {
+            new: true,
+            ...options,
+        });
+        return query;
     }
 }
 exports.DatabaseRepostitory = DatabaseRepostitory;

@@ -26,7 +26,6 @@ router.post(
   validation(loginSchema),
   (req: Request, res: Response) => {
     let userData = authService.login(req.body);
-    console.log(userData);
     SuccessResponse({
       res,
       message: "Login successful",
@@ -35,5 +34,17 @@ router.post(
     });
   },
 );
+
+router.put(
+  "/verify-email",
+  async (req: Request, res: Response) => {
+    const data = await authService.verifyEmail(req.body);
+    SuccessResponse({
+      res,
+      message: "Email verified successfully",
+      status: 200,
+      data,
+    });
+  })
 
 export default router;

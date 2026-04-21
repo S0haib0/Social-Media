@@ -20,12 +20,20 @@ router.post("/signup", (0, validation_middleware_1.validation)(auth_validation_1
 });
 router.post("/login", (0, validation_middleware_1.validation)(auth_validation_1.loginSchema), (req, res) => {
     let userData = auth_service_1.default.login(req.body);
-    console.log(userData);
     (0, success_response_1.SuccessResponse)({
         res,
         message: "Login successful",
         status: 201,
         data: userData,
+    });
+});
+router.put("/verify-email", async (req, res) => {
+    const data = await auth_service_1.default.verifyEmail(req.body);
+    (0, success_response_1.SuccessResponse)({
+        res,
+        message: "Email verified successfully",
+        status: 200,
+        data,
     });
 });
 exports.default = router;

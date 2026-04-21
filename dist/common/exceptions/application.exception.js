@@ -4,7 +4,7 @@ exports.UnauthorizedException = exports.NotFoundException = exports.ConflictExce
 class AplicationException extends Error {
     status;
     constructor(message, status, cause) {
-        super(message, { cause });
+        super(message, { cause: status });
         this.status = status;
         this.name = this.constructor.name;
     }
@@ -12,7 +12,7 @@ class AplicationException extends Error {
 exports.AplicationException = AplicationException;
 class BadRequestException extends AplicationException {
     constructor(message, cause) {
-        super(message, 400, { cause });
+        super(message, 400, cause);
     }
 }
 exports.BadRequestException = BadRequestException;

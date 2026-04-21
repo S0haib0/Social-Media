@@ -1,8 +1,10 @@
 import {
   HydratedDocument,
   Model,
-  PopulateOption,
   PopulateOptions,
+  QueryFilter,
+  QueryOptions,
+  UpdateQuery,
 } from "mongoose";
 import { IUser } from "../../common/interfaces";
 
@@ -10,8 +12,10 @@ export class DatabaseRepostitory<TRawDocs> {
   constructor(private model: Model<TRawDocs>) {
     this.model = model;
   }
-  create(data: Partial<TRawDocs>): Promise<HydratedDocument<TRawDocs>> {
-    return this.model.create(data);
+  async create(data: Partial<TRawDocs>): Promise<HydratedDocument<TRawDocs>> {
+    console.log(data);
+
+    return await this.model.create(data);
   }
   findOne(
     filter: Partial<TRawDocs>,
@@ -26,5 +30,19 @@ export class DatabaseRepostitory<TRawDocs> {
       docs = docs.populate(populate);
     }
     return docs;
+  }
+  findOneAndUpdate(
+    filter: QueryFilter<TRawDocs>,
+    update: UpdateQuery<TRawDocs>,
+    options?: QueryOptions,
+    select?: string | Record<string, 0 | 1>,
+    populate?: PopulateOptions | PopulateOptions[],
+  ) {
+    let query = this.model.findByIdAndUpdate(filter, update, {
+      new: true,
+      ...options,
+    });
+
+    return query;
   }
 }
