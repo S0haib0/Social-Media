@@ -9,30 +9,42 @@ const base_repository_1 = require("../../database/repository/base.repository");
 const security_service_1 = require("../../common/services/security.service");
 const sendEmail_1 = require("../../common/utils/email/sendEmail");
 const redis_service_1 = require("../../common/services/redis.service");
+const enums_1 = require("../../common/enums");
+const token_service_1 = require("../../common/services/token.service");
+const google_auth_library_1 = require("google-auth-library");
 class AuthService {
     securityService;
     redisService;
     userModel;
     userRepository;
+    tokenService;
     constructor() {
         this.userModel = user_model_1.default;
         this.userRepository = new base_repository_1.DatabaseRepostitory(this.userModel);
         this.securityService = new security_service_1.SecurityService();
+        this.tokenService = new token_service_1.TokenService();
         this.redisService = redis_service_1.redisService;
     }
     async login(data) {
-        let result = await this.userRepository.findOne({ email: data.email }, { email: 0 });
-        if (!result) {
-            throw new application_exception_1.NotFoundException("User not found");
-        }
-        let isMatched = await this.securityService.compareHash({
-            planeText: data.password,
-            hash: result.password,
+        let { email, password } = data;
+        let userExists = await this.userRepository.findOne({
+            email,
+            provider: enums_1.ProviderEnum.System,
         });
-        if (!isMatched) {
-            throw new application_exception_1.BadRequestException("Invalid password");
+        if (userExists) {
+            let isMatched = await this.securityService.compareHash({
+                planeText: password,
+                hash: userExists.password,
+            });
+            if (isMatched) {
+                let { accessToken, refreshToken } = this.tokenService.generateToken(userExists);
+                return { userExists, accessToken, refreshToken };
+            }
+            else {
+                throw new application_exception_1.BadRequestException("password is incorrect");
+            }
         }
-        return result;
+        return new application_exception_1.BadRequestException("Invalid credentials");
     }
     async signup(data) {
         data.password = await this.securityService.generateHash(data.password);
@@ -77,6 +89,39 @@ class AuthService {
             return new application_exception_1.BadRequestException("invalid code");
         }
         return user;
+    }
+    async signupMail(token) {
+        const client = new google_auth_library_1.OAuth2Client();
+        const ticket = await client.verifyIdToken({
+            idToken: token.idToken,
+            audience: "1081862317057-huft7nnknul845ekgcf7c580bukktv4d.apps.googleusercontent.com",
+        });
+        const payload = ticket.getPayload();
+        if (!payload || !payload.email) {
+            throw new application_exception_1.BadRequestException("Invalid token");
+        }
+        if (!payload.email_verified) {
+            throw new application_exception_1.BadRequestException("Email not verified");
+        }
+        let userExists = await this.userRepository.findOne({
+            email: payload.email,
+        });
+        if (userExists) {
+            throw new application_exception_1.ConflictException("User already exists");
+        }
+        else {
+            let addedUser = await this.userRepository.create({
+                userName: payload.name,
+                email: payload.email,
+                provider: enums_1.ProviderEnum.Google,
+            });
+            if (addedUser) {
+                return addedUser;
+            }
+            else {
+                throw new application_exception_1.BadRequestException("Signup failed");
+            }
+        }
     }
 }
 exports.default = new AuthService();

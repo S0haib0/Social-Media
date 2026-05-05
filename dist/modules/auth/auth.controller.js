@@ -8,6 +8,7 @@ const auth_service_1 = __importDefault(require("./auth.service"));
 const success_response_1 = require("../../common/exceptions/success.response");
 const auth_validation_1 = require("./auth.validation");
 const validation_middleware_1 = require("../../middleware/validation.middleware");
+const auth_middleware_1 = require("../../middleware/auth.middleware");
 const router = (0, express_1.Router)();
 router.post("/signup", (0, validation_middleware_1.validation)(auth_validation_1.signupSchema), async (req, res) => {
     let userData = await auth_service_1.default.signup(req.body);
@@ -35,5 +36,8 @@ router.put("/verify-email", async (req, res) => {
         status: 200,
         data,
     });
+});
+router.get("/test", auth_middleware_1.auth, async (req, res) => {
+    res.json({ msg: "test" });
 });
 exports.default = router;

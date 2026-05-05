@@ -37,8 +37,7 @@ export class RedisService {
   get = async (key: string): Promise<string | null> => {
     let data = await this.client.get(key);
     try {
-      if (!data) throw new BadRequestException("No data found");
-      data = JSON.parse(data);
+      data = JSON.parse(data!);
     } catch (err) {}
     return data;
   };

@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import { env } from "../config/env.service";
-import de from "zod/v4/locales/de.js";
 
 const DBConnection = () => {
   mongoose

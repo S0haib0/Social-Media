@@ -2,6 +2,7 @@ import { HydratedDocument, Model } from "mongoose";
 import {
   AplicationException,
   BadRequestException,
+  ConflictException,
   NotFoundException,
 } from "../../common/exceptions/application.exception";
 import { IUser } from "../../common/interfaces";
@@ -18,35 +19,45 @@ import {
   RedisService,
   redisService,
 } from "../../common/services/redis.service";
+import { ProviderEnum } from "../../common/enums";
+import { TokenService } from "../../common/services/token.service";
+import { OAuth2Client } from "google-auth-library";
 
 class AuthService {
   private securityService: SecurityService;
   private redisService: RedisService;
   private userModel: Model<IUser>;
   private userRepository: DatabaseRepostitory<IUser>;
+  private tokenService: TokenService;
+
   constructor() {
     this.userModel = userModel;
     this.userRepository = new DatabaseRepostitory(this.userModel);
     this.securityService = new SecurityService();
+    this.tokenService = new TokenService();
     this.redisService = redisService;
   }
-  async login(data: LoginDTO): Promise<HydratedDocument<IUser> | null> {
-    let result = await this.userRepository.findOne(
-      { email: data.email },
-      { email: 0 },
-    );
-    if (!result) {
-      throw new NotFoundException("User not found");
-    }
-    let isMatched = await this.securityService.compareHash({
-      planeText: data.password,
-      hash: result.password,
+  async login(data: LoginDTO) {
+    let { email, password } = data;
+    let userExists = await this.userRepository.findOne({
+      email,
+      provider: ProviderEnum.System,
     });
-    if (!isMatched) {
-      throw new BadRequestException("Invalid password");
+    if (userExists) {
+      let isMatched = await this.securityService.compareHash({
+        planeText: password,
+        hash: userExists.password,
+      });
+      if (isMatched) {
+        let { accessToken, refreshToken } =
+          this.tokenService.generateToken(userExists);
+        return { userExists, accessToken, refreshToken };
+      } else {
+        throw new BadRequestException("password is incorrect");
+      }
     }
 
-    return result;
+    return new BadRequestException("Invalid credentials");
   }
   async signup(data: SignupDTO): Promise<IUser> {
     data.password = await this.securityService.generateHash(data.password);
@@ -97,6 +108,38 @@ class AuthService {
       return new BadRequestException("invalid code");
     }
     return user;
+  }
+  async signupMail(token: { idToken: string }) {
+    const client = new OAuth2Client();
+    const ticket = await client.verifyIdToken({
+      idToken: token.idToken,
+      audience:
+        "1081862317057-huft7nnknul845ekgcf7c580bukktv4d.apps.googleusercontent.com",
+    });
+    const payload = ticket.getPayload();
+    if (!payload || !payload.email) {
+      throw new BadRequestException("Invalid token");
+    }
+    if (!payload.email_verified) {
+      throw new BadRequestException("Email not verified");
+    }
+    let userExists = await this.userRepository.findOne({
+      email: payload.email,
+    });
+    if (userExists) {
+      throw new ConflictException("User already exists");
+    } else {
+      let addedUser = await this.userRepository.create({
+        userName: payload.name!,
+        email: payload.email!,
+        provider: ProviderEnum.Google!,
+      });
+      if (addedUser) {
+        return addedUser;
+      } else {
+        throw new BadRequestException("Signup failed");
+      }
+    }
   }
 }
 
