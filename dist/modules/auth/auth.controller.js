@@ -37,7 +37,13 @@ router.put("/verify-email", async (req, res) => {
         data,
     });
 });
-router.get("/test", auth_middleware_1.auth, async (req, res) => {
-    res.json({ msg: "test" });
+router.post("/signup/gmail", auth_middleware_1.auth, async (req, res) => {
+    const data = await auth_service_1.default.signupMail(req.body);
+    (0, success_response_1.SuccessResponse)({
+        res,
+        message: "Signup successful",
+        status: 201,
+        data,
+    });
 });
 exports.default = router;

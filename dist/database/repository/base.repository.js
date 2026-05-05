@@ -21,6 +21,14 @@ class DatabaseRepostitory {
         }
         return docs;
     }
+    findById(id, select, populate) {
+        let query = this.model.findById(id);
+        if (select)
+            query = query.select(select);
+        if (populate)
+            query = query.populate(populate);
+        return query;
+    }
     findOneAndUpdate(filter, update, options, select, populate) {
         let query = this.model.findByIdAndUpdate(filter, update, {
             new: true,

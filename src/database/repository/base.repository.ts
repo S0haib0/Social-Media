@@ -31,6 +31,16 @@ export class DatabaseRepostitory<TRawDocs> {
     }
     return docs;
   }
+  findById(
+    id: string,
+    select?: string | Record<string, 0 | 1>,
+    populate?: PopulateOptions | PopulateOptions[],
+  ) {
+    let query = this.model.findById(id);
+    if (select) query = query.select(select);
+    if (populate) query = query.populate(populate);
+    return query;
+  }
   findOneAndUpdate(
     filter: QueryFilter<TRawDocs>,
     update: UpdateQuery<TRawDocs>,
