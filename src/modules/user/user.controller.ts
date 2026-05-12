@@ -36,5 +36,24 @@ router.patch(
     });
   },
 );
+router.patch(
+  "/update-cover-pic",
+  auth,
+  uploadFile({ storageKey: MulterEnum.diskStorage }).array("files"),
+  async (req: Request, res: Response) => {
+    console.log(req.file);
+
+    let data = await userService.updateCoverPic(
+      req.userId as string,
+      req.files as Express.Multer.File[],
+    );
+    SuccessResponse({
+      res,
+      message: "User cover picture updated successfully",
+      status: 200,
+      data,
+    });
+  },
+);
 
 export default router;

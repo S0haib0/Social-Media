@@ -20,6 +20,10 @@ const baseURl = process.env.BASE_URL;
 const redisURL = process.env.REDIS_URL;
 const appPassword = process.env.APP_PASSWORD;
 const appGmail = process.env.APP_GMAIL;
+const awsBucketName = process.env.AWS_BUCKET_NAME;
+const awsRegion = process.env.AWS_REGION;
+const awsAccessKey = process.env.AWS_ACCESS_KEY;
+const awsSecretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
 exports.env = {
     port,
     mongoURL,
@@ -34,4 +38,8 @@ exports.env = {
     redisURL,
     appPassword,
     appGmail,
+    awsBucketName,
+    awsRegion,
+    awsAccessKey,
+    awsSecretAccessKey,
 };

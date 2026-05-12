@@ -1,0 +1,68 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.s3Service = exports.S3Service = void 0;
+const client_s3_1 = require("@aws-sdk/client-s3");
+const env_service_1 = require("../../config/env.service");
+const multer_enums_1 = require("../enums/multer.enums");
+const fs_1 = require("fs");
+const lib_storage_1 = require("@aws-sdk/lib-storage");
+class S3Service {
+    client;
+    constructor() {
+        this.client = new client_s3_1.S3Client({
+            region: env_service_1.env.awsRegion,
+            credentials: {
+                accessKeyId: env_service_1.env.awsAccessKey,
+                secretAccessKey: env_service_1.env.awsSecretAccessKey,
+            },
+        });
+    }
+    async uploadAsset({ storageKey = multer_enums_1.MulterEnum.diskStorage, Bucket = env_service_1.env.awsBucketName, path = "general", file, ACL = client_s3_1.ObjectCannedACL.private, contentType, }) {
+        const key = `socialMedia/${path}/${Math.round(Math.random() * 1e9)}-${file.originalname}`;
+        const result = await this.client.send(new client_s3_1.PutObjectCommand({
+            Bucket,
+            Key: key,
+            ACL,
+            Body: storageKey == multer_enums_1.MulterEnum.memoryStorage
+                ? file.buffer
+                : (0, fs_1.createReadStream)(file.path),
+            ContentType: contentType || file.mimetype,
+        }));
+        return key;
+    }
+    async uploadBigAsset({ storageKey = multer_enums_1.MulterEnum.diskStorage, Bucket = env_service_1.env.awsBucketName, path = "general", file, ACL = client_s3_1.ObjectCannedACL.private, contentType, partSize = 5, }) {
+        const key = `socialMedia/${path}/${Math.round(Math.random() * 1e9)}-${file.originalname}`;
+        const result = await new lib_storage_1.Upload({
+            client: this.client,
+            params: {
+                Bucket,
+                Key: key,
+                ACL,
+                Body: storageKey == multer_enums_1.MulterEnum.memoryStorage
+                    ? file.buffer
+                    : (0, fs_1.createReadStream)(file.path),
+                ContentType: contentType || file.mimetype,
+            },
+            partSize: partSize * 1024 * 1024,
+        });
+        await result.done();
+    }
+    async uploadAssets({ storageKey = multer_enums_1.MulterEnum.diskStorage, Bucket = env_service_1.env.awsBucketName, path = "general", files, ACL = client_s3_1.ObjectCannedACL.private, contentType, originalname, }) {
+        const key = `socialMedia/${path}/${Math.round(Math.random() * 1e9)}-${originalname}`;
+        const result = await Promise.all(files.map((item) => {
+            {
+                return this.uploadAsset({
+                    storageKey,
+                    Bucket,
+                    path,
+                    file: item,
+                    ACL,
+                    contentType: item.mimetype,
+                });
+            }
+        }));
+        return { key, result };
+    }
+}
+exports.S3Service = S3Service;
+exports.s3Service = new S3Service();

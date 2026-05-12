@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema<IUser>(
     email: { type: String, required: true, unique: true },
     phone: { type: String, required: true },
     profilePicture: { type: String },
-    coverPicture: { type: String },
+    coverPicture: [{ type: String }],
     password: {
       type: String,
       required: function (this) {

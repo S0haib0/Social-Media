@@ -18,10 +18,20 @@ router.get("/get-user-profile", auth_middleware_1.auth, async (req, res) => {
 });
 router.patch("/update-profile", auth_middleware_1.auth, (0, cloud_1.uploadFile)({ storageKey: multer_enums_1.MulterEnum.diskStorage }).single("file"), async (req, res) => {
     console.log(req.file);
-    let data = await user_service_1.userService.updateProfile(req.userId);
+    let data = await user_service_1.userService.updateProfile(req.userId, req.file);
     (0, success_response_1.SuccessResponse)({
         res,
         message: "User profile fetched successfully",
+        status: 200,
+        data,
+    });
+});
+router.patch("/update-cover-pic", auth_middleware_1.auth, (0, cloud_1.uploadFile)({ storageKey: multer_enums_1.MulterEnum.diskStorage }).array("files"), async (req, res) => {
+    console.log(req.file);
+    let data = await user_service_1.userService.updateCoverPic(req.userId, req.files);
+    (0, success_response_1.SuccessResponse)({
+        res,
+        message: "User cover picture updated successfully",
         status: 200,
         data,
     });

@@ -7,7 +7,7 @@ export interface IUser {
   email: string;
   phone: string;
   profilePicture?: string;
-  coverPicture?: string;
+  coverPicture?: string[];
   password: string;
   gendre?: GendreEnum;
   role?: RoleEnum;

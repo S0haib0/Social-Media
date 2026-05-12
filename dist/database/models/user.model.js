@@ -11,7 +11,7 @@ const userSchema = new mongoose_1.default.Schema({
     email: { type: String, required: true, unique: true },
     phone: { type: String, required: true },
     profilePicture: { type: String },
-    coverPicture: { type: String },
+    coverPicture: [{ type: String }],
     password: {
         type: String,
         required: function () {

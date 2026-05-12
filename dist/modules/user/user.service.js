@@ -7,6 +7,8 @@ exports.userService = exports.UserService = void 0;
 const application_exception_1 = require("../../common/exceptions/application.exception");
 const user_model_1 = __importDefault(require("../../database/models/user.model"));
 const base_repository_1 = require("../../database/repository/base.repository");
+const s3_service_1 = require("../../common/services/s3.service");
+const multer_enums_1 = require("../../common/enums/multer.enums");
 class UserService {
     userRepository;
     constructor() {
@@ -19,11 +21,37 @@ class UserService {
         }
         return userData;
     }
-    async updateProfile(data) {
+    async updateProfile(data, file) {
         let userData = await this.userRepository.findById(data).select("-password");
         if (!userData) {
             throw new application_exception_1.NotFoundException("User not found");
         }
+        if (file) {
+            let result = await s3_service_1.s3Service.uploadBigAsset({
+                storageKey: multer_enums_1.MulterEnum.diskStorage,
+                path: `${userData._id}/profile-pic`,
+                file,
+            });
+            await userData.save();
+        }
+        return userData;
+    }
+    async updateCoverPic(userId, files) {
+        let userData = await this.userRepository
+            .findById(userId)
+            .select("-password");
+        if (!userData) {
+            throw new application_exception_1.NotFoundException("User not found");
+        }
+        if (files.length > 0) {
+            let { key, result } = await s3_service_1.s3Service.uploadAssets({
+                storageKey: multer_enums_1.MulterEnum.diskStorage,
+                path: `${userData._id}/cover-pic`,
+                files,
+            });
+            userData.coverPicture = result;
+        }
+        await userData.save();
         return userData;
     }
 }
