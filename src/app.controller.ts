@@ -12,6 +12,10 @@ import { BadRequestException } from "./common/exceptions/application.exception";
 import { pipeline } from "stream";
 import { promisify } from "util";
 import { s3Service } from "./common/services/s3.service";
+import { Server } from "socket.io";
+import { TokenService } from "./common/services/token.service";
+import { connect } from "http2";
+import { JwtPayload } from "jsonwebtoken";
 const s3GetFile = promisify(pipeline);
 export const bootstrap = async () => {
   const app: Express = express();
@@ -68,7 +72,24 @@ export const bootstrap = async () => {
   app.use("/user", userRouter);
   app.use(globalErrorHandler);
 
-  app.listen(env.port, () => {
+  const HTTPServer = app.listen(env.port, () => {
     console.log(`Server is running on port ${env.port}`);
+  });
+  const io = new Server(HTTPServer, { cors: { origin: "*" } });
+  let connections = [];
+  io.on("connection", (socket) => {
+    connections.push(socket.id);
+    let tokenService = new TokenService();
+    let decoded = tokenService.decodeToken(
+      socket.handshake.auth.token,
+    ) as JwtPayload;
+    connections.push({ socketId: socket.id, userId: decoded.id });
+    console.log(connections);
+
+    socket.on("sayHi", (data) => {
+      console.log(data);
+      console.log(`received say hi event with data ${data} `);
+      socket.emit("sayHi", "test from backend");
+    });
   });
 };

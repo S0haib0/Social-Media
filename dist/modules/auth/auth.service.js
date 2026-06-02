@@ -27,6 +27,7 @@ class AuthService {
     }
     async login(data) {
         let { email, password } = data;
+        console.log(data);
         let userExists = await this.userRepository.findOne({
             email,
             provider: enums_1.ProviderEnum.System,
@@ -44,7 +45,7 @@ class AuthService {
                 throw new application_exception_1.BadRequestException("password is incorrect");
             }
         }
-        return new application_exception_1.BadRequestException("Invalid credentials");
+        throw new application_exception_1.BadRequestException("Invalid credentials");
     }
     async signup(data) {
         data.password = await this.securityService.generateHash(data.password);

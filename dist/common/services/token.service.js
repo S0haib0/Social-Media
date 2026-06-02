@@ -51,6 +51,7 @@ class TokenService {
     }
     decodeRefreshToken(refreshToken) {
         let decoded = jsonwebtoken_1.default.decode(refreshToken);
+        console.log(decoded);
         let refreshSignature = undefined;
         switch (decoded.aud) {
             case "Admin":

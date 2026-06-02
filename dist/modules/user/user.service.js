@@ -26,15 +26,15 @@ class UserService {
         if (!userData) {
             throw new application_exception_1.NotFoundException("User not found");
         }
-        if (file) {
-            let result = await s3_service_1.s3Service.uploadBigAsset({
-                storageKey: multer_enums_1.MulterEnum.diskStorage,
-                path: `${userData._id}/profile-pic`,
-                file,
-            });
-            await userData.save();
+        if (userData.profilePicture) {
+            await s3_service_1.s3Service.deleteAsset({ Key: userData.profilePicture });
         }
-        return userData;
+        let { url, key } = await s3_service_1.s3Service.createPreSignedUrl({
+            path: `${userData._id}/profile-pic`,
+        });
+        userData.profilePicture = key;
+        await userData.save();
+        return { userData, url };
     }
     async updateCoverPic(userId, files) {
         let userData = await this.userRepository

@@ -45,8 +45,10 @@ export class TokenService {
   }
   decodeRefreshToken(refreshToken: string): string | jwt.JwtPayload {
     let decoded = jwt.decode(refreshToken) as jwt.JwtPayload;
+    console.log(decoded);
+    
     let refreshSignature = undefined;
-    switch (decoded!.aud) {
+    switch (decoded.aud) {
       case "Admin":
         refreshSignature = env.refreshAdminSignature;
         break;

@@ -19,8 +19,8 @@ router.post("/signup", (0, validation_middleware_1.validation)(auth_validation_1
         data: userData,
     });
 });
-router.post("/login", (0, validation_middleware_1.validation)(auth_validation_1.loginSchema), (req, res) => {
-    let userData = auth_service_1.default.login(req.body);
+router.post("/login", (0, validation_middleware_1.validation)(auth_validation_1.loginSchema), async (req, res) => {
+    let userData = await auth_service_1.default.login(req.body);
     (0, success_response_1.SuccessResponse)({
         res,
         message: "Login successful",

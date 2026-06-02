@@ -39,10 +39,13 @@ class AuthService {
   }
   async login(data: LoginDTO) {
     let { email, password } = data;
+    console.log(data);
+    
     let userExists = await this.userRepository.findOne({
       email,
       provider: ProviderEnum.System,
     });
+    
     if (userExists) {
       let isMatched = await this.securityService.compareHash({
         planeText: password,
@@ -57,7 +60,7 @@ class AuthService {
       }
     }
 
-    return new BadRequestException("Invalid credentials");
+    throw new BadRequestException("Invalid credentials");
   }
   async signup(data: SignupDTO): Promise<IUser> {
     data.password = await this.securityService.generateHash(data.password);

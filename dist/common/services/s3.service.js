@@ -6,6 +6,7 @@ const env_service_1 = require("../../config/env.service");
 const multer_enums_1 = require("../enums/multer.enums");
 const fs_1 = require("fs");
 const lib_storage_1 = require("@aws-sdk/lib-storage");
+const s3_request_presigner_1 = require("@aws-sdk/s3-request-presigner");
 class S3Service {
     client;
     constructor() {
@@ -62,6 +63,40 @@ class S3Service {
             }
         }));
         return { key, result };
+    }
+    async createPreSignedUrl({ Bucket = env_service_1.env.awsBucketName, path = "general", contentType, originalname, }) {
+        const key = `socialMedia/${path}/${Math.round(Math.random() * 1e9)}-${originalname}`;
+        const result = await new client_s3_1.PutObjectCommand({
+            Bucket,
+            Key: key,
+            ContentType: contentType,
+        });
+        const url = await (0, s3_request_presigner_1.getSignedUrl)(this.client, result, { expiresIn: 60 * 2 });
+        return { key, url };
+    }
+    async getAsset({ Bucket = env_service_1.env.awsBucketName, Key, }) {
+        const result = await new client_s3_1.GetObjectCommand({
+            Bucket,
+            Key,
+        });
+        return this.client.send(result);
+    }
+    async deleteAsset({ Bucket = env_service_1.env.awsBucketName, Key, }) {
+        const result = await new client_s3_1.DeleteObjectCommand({ Bucket, Key });
+        return this.client.send(result);
+    }
+    async createPresignFetchURL({ Bucket = env_service_1.env.awsBucketName, Key, filename, download, }) {
+        const result = await new client_s3_1.GetObjectCommand({
+            Bucket,
+            Key,
+            ResponseContentDisposition: download == "true"
+                ? `attachment;filename= "${filename || Key.split("/").pop()}"`
+                : undefined,
+        });
+        const url = await (0, s3_request_presigner_1.getSignedUrl)(this.client, result, {
+            expiresIn: 60 * 2,
+        });
+        return url;
     }
 }
 exports.S3Service = S3Service;

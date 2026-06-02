@@ -25,8 +25,9 @@ router.post(
 router.post(
   "/login",
   validation(loginSchema),
-  (req: Request, res: Response) => {
-    let userData = authService.login(req.body);
+  async(req: Request, res: Response) => {
+    let userData = await authService.login(req.body);
+    
     SuccessResponse({
       res,
       message: "Login successful",
