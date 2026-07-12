@@ -103,7 +103,7 @@ export class S3Service {
     ACL?: ObjectCannedACL;
     contentType?: string;
     originalname?: string;
-  }): Promise<{ key: String; result: String[] }> {
+  }): Promise<{ key: String; result: string[] }> {
     const key = `socialMedia/${path}/${Math.round(Math.random() * 1e9)}-${originalname}`;
     const result = await Promise.all(
       files.map((item) => {

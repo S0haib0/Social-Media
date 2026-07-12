@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { GendreEnum, ProviderEnum, RoleEnum } from "../../common/enums";
 import { IUser } from "../../common/interfaces";
 
@@ -20,6 +20,7 @@ const userSchema = new mongoose.Schema<IUser>(
     role: { type: Number, default: RoleEnum.user },
     provider: { type: Number, default: ProviderEnum.System },
     confirmEmail: { type: Boolean, default: false },
+    friends: [{ type: Types.ObjectId, ref: "User" }],
   },
   {
     timestamps: true,
@@ -41,4 +42,4 @@ userSchema
   });
 
 const userModel = mongoose.model<IUser>("User", userSchema);
-export default userModel
+export default userModel;

@@ -15,3 +15,5 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./user.enums"), exports);
+__exportStar(require("./posts.enums"), exports);
+__exportStar(require("./multer.enums"), exports);

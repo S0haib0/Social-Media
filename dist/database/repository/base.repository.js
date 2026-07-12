@@ -11,6 +11,16 @@ class DatabaseRepostitory {
         console.log(data);
         return await this.model.create(data);
     }
+    find(filter, select, populate, options) {
+        let docs = this.model.find(filter, options);
+        if (select) {
+            docs = docs.select(select);
+        }
+        if (populate) {
+            docs = docs.populate(populate);
+        }
+        return docs;
+    }
     findOne(filter, select, populate) {
         let docs = this.model.findOne(filter);
         if (select) {
@@ -31,7 +41,7 @@ class DatabaseRepostitory {
     }
     findOneAndUpdate(filter, update, options, select, populate) {
         let query = this.model.findByIdAndUpdate(filter, update, {
-            new: true,
+            returnDocument: "after",
             ...options,
         });
         return query;

@@ -55,5 +55,12 @@ router.patch(
     });
   },
 );
-
+router.post("/notification", auth, async (req, res, next) => {
+  let userData = await userService.sendNotification(req.userId!, req.body.token);
+  SuccessResponse({
+    res,
+    message: "User notification token updated successfully",
+    data: userData,
+  });
+});
 export default router;

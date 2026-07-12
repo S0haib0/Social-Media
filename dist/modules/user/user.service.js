@@ -4,11 +4,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.userService = exports.UserService = void 0;
+const mongoose_1 = require("mongoose");
 const application_exception_1 = require("../../common/exceptions/application.exception");
 const user_model_1 = __importDefault(require("../../database/models/user.model"));
 const base_repository_1 = require("../../database/repository/base.repository");
 const s3_service_1 = require("../../common/services/s3.service");
 const multer_enums_1 = require("../../common/enums/multer.enums");
+const firebase_service_1 = require("../../common/services/firebase.service");
 class UserService {
     userRepository;
     constructor() {
@@ -53,6 +55,18 @@ class UserService {
         }
         await userData.save();
         return userData;
+    }
+    async sendNotification(userId, token) {
+        let user = await this.userRepository.findOneAndUpdate({ _id: new mongoose_1.Types.ObjectId(userId) }, {
+            $addToSet: {
+                tokens: token,
+            },
+        });
+        await (0, firebase_service_1.sendNotificationFirebase)(userId, {
+            title: "Notification",
+            body: "You have a new notification",
+        });
+        return user;
     }
 }
 exports.UserService = UserService;

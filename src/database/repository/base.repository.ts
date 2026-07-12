@@ -1,4 +1,5 @@
 import {
+  _QueryFilter,
   HydratedDocument,
   Model,
   PopulateOptions,
@@ -16,6 +17,21 @@ export class DatabaseRepostitory<TRawDocs> {
     console.log(data);
 
     return await this.model.create(data);
+  }
+  find(
+    filter: _QueryFilter<TRawDocs>,
+    select?: string | Record<string, 0 | 1>,
+    populate?: PopulateOptions | PopulateOptions[],
+    options?: QueryOptions
+  ) {
+    let docs = this.model.find(filter, options);
+    if (select) {
+      docs = docs.select(select);
+    }
+    if (populate) {
+      docs = docs.populate(populate);
+    }
+    return docs;
   }
   findOne(
     filter: Partial<TRawDocs>,
@@ -49,7 +65,7 @@ export class DatabaseRepostitory<TRawDocs> {
     populate?: PopulateOptions | PopulateOptions[],
   ) {
     let query = this.model.findByIdAndUpdate(filter, update, {
-      new: true,
+      returnDocument: "after",
       ...options,
     });
 

@@ -1,10 +1,11 @@
-import { HydratedDocument } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 import { NotFoundException } from "../../common/exceptions/application.exception";
 import { IUser } from "../../common/interfaces";
 import userModel from "../../database/models/user.model";
 import { DatabaseRepostitory } from "../../database/repository/base.repository";
 import { s3Service } from "../../common/services/s3.service";
 import { MulterEnum } from "../../common/enums/multer.enums";
+import { sendNotificationFirebase } from "../../common/services/firebase.service"
 
 export class UserService {
   private userRepository: DatabaseRepostitory<IUser>;
@@ -56,6 +57,21 @@ export class UserService {
     }
     await userData.save();
     return userData;
+  }
+  async sendNotification(userId: string, token: string) {
+    let user = await this.userRepository.findOneAndUpdate(
+      { _id: new Types.ObjectId(userId) },
+      {
+        $addToSet: {
+          tokens: token,
+        },
+      },
+    );
+    await sendNotificationFirebase(userId, {
+      title: "Notification",
+      body: "You have a new notification",
+    });
+    return user;
   }
 }
 

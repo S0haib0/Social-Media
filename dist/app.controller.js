@@ -19,6 +19,7 @@ const util_1 = require("util");
 const s3_service_1 = require("./common/services/s3.service");
 const socket_io_1 = require("socket.io");
 const token_service_1 = require("./common/services/token.service");
+const posts_1 = require("./modules/posts");
 const s3GetFile = (0, util_1.promisify)(stream_1.pipeline);
 const bootstrap = async () => {
     const app = (0, express_1.default)();
@@ -67,6 +68,7 @@ const bootstrap = async () => {
     });
     app.use("/auth", auth_1.authRouter);
     app.use("/user", user_1.userRouter);
+    app.use("/posts", posts_1.postRouter);
     app.use(error_middleware_1.globalErrorHandler);
     const HTTPServer = app.listen(env_service_1.env.port, () => {
         console.log(`Server is running on port ${env_service_1.env.port}`);

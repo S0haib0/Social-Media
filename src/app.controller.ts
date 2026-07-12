@@ -16,6 +16,7 @@ import { Server } from "socket.io";
 import { TokenService } from "./common/services/token.service";
 import { connect } from "http2";
 import { JwtPayload } from "jsonwebtoken";
+import { postRouter } from "./modules/posts";
 const s3GetFile = promisify(pipeline);
 export const bootstrap = async () => {
   const app: Express = express();
@@ -70,6 +71,7 @@ export const bootstrap = async () => {
   });
   app.use("/auth", authRouter);
   app.use("/user", userRouter);
+  app.use("/posts", postRouter);
   app.use(globalErrorHandler);
 
   const HTTPServer = app.listen(env.port, () => {

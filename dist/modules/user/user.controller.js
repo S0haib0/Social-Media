@@ -36,4 +36,12 @@ router.patch("/update-cover-pic", auth_middleware_1.auth, (0, cloud_1.uploadFile
         data,
     });
 });
+router.post("/notification", auth_middleware_1.auth, async (req, res, next) => {
+    let userData = await user_service_1.userService.sendNotification(req.userId, req.body.token);
+    (0, success_response_1.SuccessResponse)({
+        res,
+        message: "User notification token updated successfully",
+        data: userData,
+    });
+});
 exports.default = router;
