@@ -21,8 +21,7 @@ export const auth = async (req: Request, res: Response, next: NextFunction) => {
   if (!authorization) {
     throw new BadRequestException("not authorized");
   }
-  let [token, flag] = authorization.split(" ");
-  console.log(token, flag);
+  let [flag, token] = authorization.split(" ");
 
   if (!flag || !token) {
     throw new BadRequestException("not authorized bozo");

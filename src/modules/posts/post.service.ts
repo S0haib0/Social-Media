@@ -12,6 +12,7 @@ import {
 import { S3Service } from "../../common/services/s3.service";
 import { MulterEnum, RoleEnum, VisibilityEnum } from "../../common/enums";
 import { ParsedQs } from "qs";
+import { env } from "../../config/env.service";
 
 export class PostService {
   private postRepository: DatabaseRepostitory<IPost>;
@@ -55,6 +56,8 @@ export class PostService {
       });
       req.body.attachments = result;
     }
+    
+    
     return await this.postRepository.create(req.body);
   }
   async getPosts(userId: string, query: any) {

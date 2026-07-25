@@ -16,12 +16,16 @@ router.post(
     SuccessResponse({ res, message: "Post created successfully", data });
   },
 );
-router.get("/getPosts", auth,async(req:Request,res:Response,next:NextFunction)=>{
-    if(!req.userId){
-        throw new Error("User id is required");
+router.get(
+  "/getPosts",
+  auth,
+  async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.userId) {
+      throw new Error("User id is required");
     }
-    let data = await postService.getPosts(req.userId,req.query)
+    let data = await postService.getPosts(req.userId, req.query);
     SuccessResponse({ res, message: "Posts fetched successfully", data });
-})
+  },
+);
 
 export default router;

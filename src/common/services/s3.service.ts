@@ -12,6 +12,8 @@ import { MulterEnum } from "../enums/multer.enums";
 import { createReadStream } from "fs";
 import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+
 export class S3Service {
   private client: S3Client;
   constructor() {
@@ -122,6 +124,7 @@ export class S3Service {
 
     return { key, result };
   }
+
   async createPreSignedUrl({
     Bucket = env.awsBucketName,
     path = "general",

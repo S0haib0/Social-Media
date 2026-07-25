@@ -5,7 +5,8 @@ import userModel from "../../database/models/user.model";
 import { DatabaseRepostitory } from "../../database/repository/base.repository";
 import { s3Service } from "../../common/services/s3.service";
 import { MulterEnum } from "../../common/enums/multer.enums";
-import { sendNotificationFirebase } from "../../common/services/firebase.service"
+import { sendNotificationFirebase } from "../../common/services/firebase.service";
+import { env } from "../../config/env.service";
 
 export class UserService {
   private userRepository: DatabaseRepostitory<IUser>;
@@ -30,6 +31,7 @@ export class UserService {
     if (userData.profilePicture) {
       await s3Service.deleteAsset({ Key: userData.profilePicture });
     }
+
     let { url, key } = await s3Service.createPreSignedUrl({
       path: `${userData._id}/profile-pic`,
     });

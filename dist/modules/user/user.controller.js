@@ -17,7 +17,6 @@ router.get("/get-user-profile", auth_middleware_1.auth, async (req, res) => {
     });
 });
 router.patch("/update-profile", auth_middleware_1.auth, (0, cloud_1.uploadFile)({ storageKey: multer_enums_1.MulterEnum.diskStorage }).single("file"), async (req, res) => {
-    console.log(req.file);
     let data = await user_service_1.userService.updateProfile(req.userId, req.file);
     (0, success_response_1.SuccessResponse)({
         res,

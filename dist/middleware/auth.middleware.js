@@ -10,8 +10,7 @@ const auth = async (req, res, next) => {
     if (!authorization) {
         throw new application_exception_1.BadRequestException("not authorized");
     }
-    let [token, flag] = authorization.split(" ");
-    console.log(token, flag);
+    let [flag, token] = authorization.split(" ");
     if (!flag || !token) {
         throw new application_exception_1.BadRequestException("not authorized bozo");
     }

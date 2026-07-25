@@ -22,8 +22,6 @@ router.patch(
   auth,
   uploadFile({ storageKey: MulterEnum.diskStorage }).single("file"),
   async (req: Request, res: Response) => {
-    console.log(req.file);
-
     let data = await userService.updateProfile(
       req.userId as string,
       req.file as Express.Multer.File,
@@ -56,7 +54,10 @@ router.patch(
   },
 );
 router.post("/notification", auth, async (req, res, next) => {
-  let userData = await userService.sendNotification(req.userId!, req.body.token);
+  let userData = await userService.sendNotification(
+    req.userId!,
+    req.body.token,
+  );
   SuccessResponse({
     res,
     message: "User notification token updated successfully",
