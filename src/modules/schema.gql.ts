@@ -16,10 +16,10 @@ export let schema = new GraphQLSchema({
       ...userSchema.getUserQueries(),
     },
   }),
-  //   mutation: new GraphQLObjectType({
-  //     name: "mutation",
-  //     fields: {
-  //       ...userSchema.getUserMutations(),
-  //     },
-  //   }),
+  mutation: new GraphQLObjectType({
+    name: "mutation",
+    fields: {
+      ...userSchema.getUserMutations(),
+    },
+  }),
 });

@@ -1,3 +1,4 @@
+import { deleteUserData, updateUser } from "./user.mutations";
 import { getUser, getUsers } from "./user.query";
 
 class UserSchema {
@@ -5,15 +6,16 @@ class UserSchema {
   getUserQueries() {
     return {
       getUser,
-      getUsers
+      getUsers,
     };
   }
 
-    // getUserMutations() {
-    //   return {
-    //     updateUser,
-    //   };
-    // }
+  getUserMutations() {
+    return {
+      updateUser,
+      deleteUserData,
+    };
+  }
 }
 
 export default new UserSchema();

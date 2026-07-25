@@ -13,10 +13,10 @@ exports.schema = new graphql_1.GraphQLSchema({
             ...user_schema_1.default.getUserQueries(),
         },
     }),
-    //   mutation: new GraphQLObjectType({
-    //     name: "mutation",
-    //     fields: {
-    //       ...userSchema.getUserMutations(),
-    //     },
-    //   }),
+    mutation: new graphql_1.GraphQLObjectType({
+        name: "mutation",
+        fields: {
+            ...user_schema_1.default.getUserMutations(),
+        },
+    }),
 });
