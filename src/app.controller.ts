@@ -17,18 +17,10 @@ import { TokenService } from "./common/services/token.service";
 import { connect } from "http2";
 import { JwtPayload } from "jsonwebtoken";
 import { postRouter } from "./modules/posts";
-import {
-  GraphQLID,
-  GraphQLInt,
-  GraphQLList,
-  GraphQLNonNull,
-  GraphQLObjectType,
-  GraphQLSchema,
-  GraphQLString,
-} from "graphql";
 import { createHandler } from "graphql-http/lib/use/express";
-import userModel from "./database/models/user.model";
 import { schema } from "./modules/schema.gql";
+import { graphQLAuth } from "./middleware/auth.middleware";
+import messageModel from "./database/models/message.model";
 const s3GetFile = promisify(pipeline);
 export const bootstrap = async () => {
   const app: Express = express();
@@ -102,20 +94,30 @@ export const bootstrap = async () => {
     console.log(`Server is running on port ${env.port}`);
   });
   const io = new Server(HTTPServer, { cors: { origin: "*" } });
-  let connections = [];
-  io.on("connection", (socket) => {
-    connections.push(socket.id);
-    let tokenService = new TokenService();
-    let decoded = tokenService.decodeToken(
-      socket.handshake.auth.token,
-    ) as JwtPayload;
-    connections.push({ socketId: socket.id, userId: decoded.id });
-    console.log(connections);
 
-    socket.on("sayHi", (data) => {
-      console.log(data);
-      console.log(`received say hi event with data ${data} `);
-      socket.emit("sayHi", "test from backend");
+  io.on("connection", async (socket) => {
+    let connections = new Map();
+    console.log(socket.id);
+    socket.on("joinRoom", (roomId) => {
+      socket.join(roomId);
     });
+    socket.on("sendMessage", (data) => {
+      let { message, userId, receiverId, roomId } = data;
+      let addedMessage = messageModel.create(data);
+      socket.to(roomId).emit("showMessage", data);
+    });
+    socket.on("showTyping", (data) => {
+      socket.to(data.roomId).emit("displayTyping", data);
+    });
+    socket.on("removeTyping", (data) => {
+      socket.to(data.roomId).emit("removeTyping", data);
+    });
+    socket.on("disconnect", () => {
+      console.log(`socket disconnected ${socket.id}`);
+    });
+
+    let token = socket.handshake.auth;
+    let user = await graphQLAuth(token as unknown as string);
+    let redisService;
   });
 };

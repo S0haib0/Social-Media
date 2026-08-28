@@ -15,10 +15,11 @@ const services_1 = require("./common/services");
 const stream_1 = require("stream");
 const util_1 = require("util");
 const socket_io_1 = require("socket.io");
-const token_service_1 = require("./common/services/token.service");
 const posts_1 = require("./modules/posts");
 const express_2 = require("graphql-http/lib/use/express");
 const schema_gql_1 = require("./modules/schema.gql");
+const auth_middleware_1 = require("./middleware/auth.middleware");
+const message_model_1 = __importDefault(require("./database/models/message.model"));
 const s3GetFile = (0, util_1.promisify)(stream_1.pipeline);
 const bootstrap = async () => {
     const app = (0, express_1.default)();
@@ -86,18 +87,29 @@ const bootstrap = async () => {
         console.log(`Server is running on port ${env_service_1.env.port}`);
     });
     const io = new socket_io_1.Server(HTTPServer, { cors: { origin: "*" } });
-    let connections = [];
-    io.on("connection", (socket) => {
-        connections.push(socket.id);
-        let tokenService = new token_service_1.TokenService();
-        let decoded = tokenService.decodeToken(socket.handshake.auth.token);
-        connections.push({ socketId: socket.id, userId: decoded.id });
-        console.log(connections);
-        socket.on("sayHi", (data) => {
-            console.log(data);
-            console.log(`received say hi event with data ${data} `);
-            socket.emit("sayHi", "test from backend");
+    io.on("connection", async (socket) => {
+        let connections = new Map();
+        console.log(socket.id);
+        socket.on("joinRoom", (roomId) => {
+            socket.join(roomId);
         });
+        socket.on("sendMessage", (data) => {
+            let { message, userId, receiverId, roomId } = data;
+            let addedMessage = message_model_1.default.create(data);
+            socket.to(roomId).emit("showMessage", data);
+        });
+        socket.on("showTyping", (data) => {
+            socket.to(data.roomId).emit("displayTyping", data);
+        });
+        socket.on("removeTyping", (data) => {
+            socket.to(data.roomId).emit("removeTyping", data);
+        });
+        socket.on("disconnect", () => {
+            console.log(`socket disconnected ${socket.id}`);
+        });
+        let token = socket.handshake.auth;
+        let user = await (0, auth_middleware_1.graphQLAuth)(token);
+        let redisService;
     });
 };
 exports.bootstrap = bootstrap;

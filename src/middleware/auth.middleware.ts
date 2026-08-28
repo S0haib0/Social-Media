@@ -3,6 +3,8 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { BadRequestException } from "../common/exceptions/application.exception";
 import { TokenService } from "../common/services/token.service";
 import { redisService, RedisService } from "../common/services";
+import userModel from "../database/models/user.model";
+import { GraphQLError } from "graphql";
 
 const tokenService = new TokenService();
 
@@ -51,4 +53,17 @@ export const auth = async (req: Request, res: Response, next: NextFunction) => {
     default:
       break;
   }
+};
+
+export let graphQLAuth = async (authorization: string) => {
+  if (!authorization) {
+    throw new BadRequestException("not authorized");
+  }
+  let [flag, token] = authorization.split(" ");
+  let data = tokenService.decodeToken(token!) as JwtPayload;
+  let user = await userModel.findById(data.id).select("-password");
+  if (!user) {
+    throw new GraphQLError("User not found");
+  }
+  return user;
 };
